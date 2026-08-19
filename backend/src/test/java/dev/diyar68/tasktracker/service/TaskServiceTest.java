@@ -62,11 +62,10 @@ class TaskServiceTest {
 
     @Test
     void deleteTask_shouldThrowException_whenIdIsNull() {
-        
+
         assertThrows(
-            IllegalArgumentException.class,
-            () -> taskService.deleteTask(null)
-        );
+                IllegalArgumentException.class,
+                () -> taskService.deleteTask(null));
 
         verify(taskRepository, never()).existsById(any());
         verify(taskRepository, never()).deleteById(any());
@@ -100,60 +99,36 @@ class TaskServiceTest {
     @Test
     void updateTask_shouldThrowException_whenIdIsNull() {
         assertThrows(
-            IllegalArgumentException.class,
-            () -> taskService.updateTask(null, "New description")
-        );
+                IllegalArgumentException.class,
+                () -> taskService.updateTask(null, "New description"));
 
         verify(taskRepository, never()).findById(any());
         verify(taskRepository, never()).save(any());
     }
 
     @Test
-    void markDone_shouldSetStatusToDone() {
+    void changeStatus_shouldUpdateStatus() {
         Long id = 1L;
         Task task = new Task("Test task");
 
         when(taskRepository.findById(id)).thenReturn(Optional.of(task));
         when(taskRepository.save(task)).thenReturn(task);
 
-        Task result = taskService.markDone(id);
+        Task result = taskService.changeStatus(id, TaskStatus.DONE);
 
         assertEquals(TaskStatus.DONE, result.getStatus());
         verify(taskRepository).save(task);
     }
 
     @Test
-    void markDone_shouldThrowException_whenTaskDoesNotExist() {
+    void changeStatus_shouldThrowException_whenTaskDoesNotExist() {
         Long id = 1L;
 
         when(taskRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThrows(TaskNotFoundException.class, () -> taskService.markDone(id));
-
-        verify(taskRepository, never()).save(any(Task.class));
-    }
-
-    @Test
-    void markInProgress_shouldSetStatusToInProgress() {
-        Long id = 1L;
-        Task task = new Task("Test task");
-
-        when(taskRepository.findById(id)).thenReturn(Optional.of(task));
-        when(taskRepository.save(task)).thenReturn(task);
-
-        Task result = taskService.markInProgress(id);
-
-        assertEquals(TaskStatus.IN_PROGRESS, result.getStatus());
-        verify(taskRepository).save(task);
-    }
-
-    @Test
-    void markInProgress_shouldThrowException_whenTaskDoesNotExist() {
-        Long id = 1L;
-
-        when(taskRepository.findById(id)).thenReturn(Optional.empty());
-
-        assertThrows(TaskNotFoundException.class, () -> taskService.markInProgress(id));
+        assertThrows(
+                TaskNotFoundException.class,
+                () -> taskService.changeStatus(id, TaskStatus.DONE));
 
         verify(taskRepository, never()).save(any(Task.class));
     }
@@ -178,7 +153,7 @@ class TaskServiceTest {
     void getTasksByStatus_shouldGiveTasksByDone() {
         Task task = new Task("Fertiger Task");
         task.setStatus(TaskStatus.DONE);
-        
+
         when(taskRepository.findByStatus(TaskStatus.DONE))
                 .thenReturn(List.of(task));
 
@@ -196,7 +171,7 @@ class TaskServiceTest {
         task.setStatus(TaskStatus.IN_PROGRESS);
 
         when(taskRepository.findByStatus(TaskStatus.IN_PROGRESS))
-            .thenReturn(List.of(task));
+                .thenReturn(List.of(task));
 
         List<Task> result = taskService.getTasksByStatus(TaskStatus.IN_PROGRESS);
 

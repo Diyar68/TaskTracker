@@ -1,12 +1,13 @@
-import type { Task } from "../types/Task";
+import type { Task, TaskStatus } from "../types/Task";
 import TaskCard from "./TaskCard";
 
 interface TaskListProps {
   tasks: Task[];
   onDeleteTask: (id: number) => Promise<void>;
+  onStatusChange: (id: number, status: TaskStatus) => Promise<void>
 }
 
-function TaskList({ tasks, onDeleteTask}: TaskListProps) {
+function TaskList({ tasks, onDeleteTask, onStatusChange}: TaskListProps) {
   if (tasks.length === 0) {
     return <p>No tasks found.</p>;
   }
@@ -18,6 +19,7 @@ function TaskList({ tasks, onDeleteTask}: TaskListProps) {
           key={task.id} 
           task={task} 
           onDeleteTask={onDeleteTask} 
+          onStatusChange={onStatusChange}
         />
       ))}
     </div>

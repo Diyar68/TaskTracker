@@ -55,7 +55,7 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
-    private Task changeStatus(Long id, TaskStatus status) {
+    public Task changeStatus(Long id, TaskStatus status) {
 
         if (id == null) {
             throw new IllegalArgumentException("Id cannot be null");
@@ -76,14 +76,6 @@ public class TaskService {
         task.setStatus(status);
 
         return taskRepository.save(task);
-    }
-
-    public Task markInProgress(Long id) {
-        return changeStatus(id, TaskStatus.IN_PROGRESS);
-    }
-
-    public Task markDone(Long id) {
-        return changeStatus(id, TaskStatus.DONE);
     }
 
     public List<Task> getAllTasks() {

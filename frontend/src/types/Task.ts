@@ -1,4 +1,4 @@
-export type TaskStatus = "OPEN" | "IN_PROGRESS" | "DONE";
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 
 export interface Task {
     id: number;

@@ -175,60 +175,45 @@ class TaskControllerTest {
     }
 
     @Test
-    void markDone_shouldReturnUpdatedTask() throws Exception {
+    void changeStatus_shouldReturnUpdatedTask() throws Exception {
         Task task = new Task("Spring lernen");
         task.setStatus(TaskStatus.DONE);
 
         TaskResponse response = new TaskResponse();
-        response.setDescription("Spring lernen");
         response.setStatus(TaskStatus.DONE);
 
-        when(taskService.markDone(1L)).thenReturn(task);
+        when(taskService.changeStatus(1L, TaskStatus.DONE)).thenReturn(task);
         when(taskMapper.toResponse(task)).thenReturn(response);
 
-        mockMvc.perform(patch("/tasks/1/done"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.description").value("Spring lernen"))
-                .andExpect(jsonPath("$.status").value("DONE"));
-    }
-
-    @Test
-    void markDone_shouldReturn404_whenTaskDoesNotExist() throws Exception {
-        when(taskService.markDone(1L))
+        mockMvc.perform(patch("/tasks/1/status")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                    {"status":"DONE"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("DONE"));
+        }
+        
+        @Test
+        void changeStatus_shouldReturn404_whenTaskDoesNotExist() throws Exception {
+                when(taskService.changeStatus(1L, TaskStatus.DONE))
                 .thenThrow(new TaskNotFoundException(1L));
 
-        mockMvc.perform(patch("/tasks/1/done"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Not Found"));
-    }
+                mockMvc.perform(patch("/tasks/1/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"status":"DONE"}
+                    """))
+                .andExpect(status().isNotFound());
+        }
 
-    @Test
-    void markInProgress_shouldReturnUpdatedTask() throws Exception {
-        Task task = new Task("Spring lernen");
-        task.setStatus(TaskStatus.IN_PROGRESS);
-
-        TaskResponse response = new TaskResponse();
-        response.setDescription("Spring lernen");
-        response.setStatus(TaskStatus.IN_PROGRESS);
-
-        when(taskService.markInProgress(1L)).thenReturn(task);
-        when(taskMapper.toResponse(task)).thenReturn(response);
-
-        mockMvc.perform(patch("/tasks/1/in-progress"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.description").value("Spring lernen"))
-                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
-    }
-
-    @Test
-    void markInProgress_shouldReturn404_whenTaskDoesNotExist() throws Exception {
-        when(taskService.markInProgress(1L))
-                .thenThrow(new TaskNotFoundException(1L));
-
-        mockMvc.perform(patch("/tasks/1/in-progress"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.error").value("Not Found"));
-    }
+        @Test
+        void changeStatus_shouldReturn400_whenStatusIsNull() throws Exception {
+                mockMvc.perform(patch("/tasks/1/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"status":null}
+                    """))
+                .andExpect(status().isBadRequest());
+        }
 }

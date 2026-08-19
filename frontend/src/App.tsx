@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import TaskForm from "./components/TaskForm";
 import TaskList from "./components/TaskList";
-import { createTask, deleteTask, getTasks } from "./services/taskService";
-import type { Task } from "./types/Task";
+import { changeStatus, createTask, deleteTask, getTasks } from "./services/taskService";
+import type { Task, TaskStatus } from "./types/Task";
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -33,6 +33,17 @@ function App() {
       currentTasks.filter((task) => task.id !== id));
   }
 
+  async function handleChangeStatus(id: number, status: TaskStatus) {
+    const updatedTask = await changeStatus(id, status);
+
+    setTasks((currentTasks) => 
+      currentTasks.map((task) => 
+        task.id === id ? updatedTask : task
+      )
+    );
+  }
+
+
   return (
     <>
       <h1>Task Tracker</h1>
@@ -42,6 +53,7 @@ function App() {
       <TaskList 
         tasks={tasks} 
         onDeleteTask={handleDeleteTask}
+        onStatusChange={handleChangeStatus}
       />
     </>
   );

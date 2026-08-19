@@ -1,4 +1,4 @@
-import type { Task } from "../types/Task";
+import type { Task, TaskStatus } from "../types/Task";
 
 const API_URL = "http://localhost:8080/tasks";
 
@@ -38,4 +38,20 @@ export async function deleteTask(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error("Failed to delete task");
   }
+}
+
+export async function changeStatus(id: number, status: TaskStatus): Promise<Task> {
+  const response = await fetch(`${API_URL}/${id}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to change status");
+  }
+
+  return response.json();
 }

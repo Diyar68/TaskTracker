@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import dev.diyar68.tasktracker.dto.CreateTaskRequest;
 import dev.diyar68.tasktracker.dto.TaskResponse;
 import dev.diyar68.tasktracker.dto.UpdateTaskRequest;
+import dev.diyar68.tasktracker.dto.UpdateTaskStatusRequest;
 import dev.diyar68.tasktracker.entity.Task;
 import dev.diyar68.tasktracker.mapper.TaskMapper;
 import dev.diyar68.tasktracker.service.TaskService;
@@ -58,15 +59,11 @@ public class TaskController {
         taskService.deleteTask(id);
     }
 
-    @PatchMapping("/{id}/done")
-    public TaskResponse markDone(@PathVariable Long id) {
-        Task task = taskService.markDone(id);
-        return taskMapper.toResponse(task);
-    }
+    @PatchMapping("/{id}/status")
+    public TaskResponse changeStatus(@PathVariable Long id, @Valid @RequestBody UpdateTaskStatusRequest request) {
 
-    @PatchMapping("/{id}/in-progress")
-    public TaskResponse markInProgress(@PathVariable Long id) {
-        Task task = taskService.markInProgress(id);
+        Task task = taskService.changeStatus(id, request.getStatus());
+
         return taskMapper.toResponse(task);
     }
 }
