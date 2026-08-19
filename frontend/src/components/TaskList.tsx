@@ -3,9 +3,10 @@ import TaskCard from "./TaskCard";
 
 interface TaskListProps {
   tasks: Task[];
+  onDeleteTask: (id: number) => Promise<void>;
 }
 
-function TaskList({ tasks }: TaskListProps) {
+function TaskList({ tasks, onDeleteTask}: TaskListProps) {
   if (tasks.length === 0) {
     return <p>No tasks found.</p>;
   }
@@ -13,7 +14,11 @@ function TaskList({ tasks }: TaskListProps) {
   return (
     <div>
       {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} />
+        <TaskCard 
+          key={task.id} 
+          task={task} 
+          onDeleteTask={onDeleteTask} 
+        />
       ))}
     </div>
   );
