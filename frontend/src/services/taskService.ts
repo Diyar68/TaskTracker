@@ -55,3 +55,19 @@ export async function changeStatus(id: number, status: TaskStatus): Promise<Task
 
   return response.json();
 }
+
+export async function updateTask(id: number, description: string): Promise<Task> {
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ description }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to edit task");
+  }
+
+  return response.json();
+}

@@ -5,9 +5,10 @@ interface TaskListProps {
   tasks: Task[];
   onDeleteTask: (id: number) => Promise<void>;
   onStatusChange: (id: number, status: TaskStatus) => Promise<void>
+  onEditTask: (id: number, description: string) => Promise<void>;
 }
 
-function TaskList({ tasks, onDeleteTask, onStatusChange}: TaskListProps) {
+function TaskList({ tasks, onDeleteTask, onStatusChange, onEditTask }: TaskListProps) {
   if (tasks.length === 0) {
     return <p>No tasks found.</p>;
   }
@@ -15,11 +16,12 @@ function TaskList({ tasks, onDeleteTask, onStatusChange}: TaskListProps) {
   return (
     <div>
       {tasks.map((task) => (
-        <TaskCard 
-          key={task.id} 
-          task={task} 
-          onDeleteTask={onDeleteTask} 
+        <TaskCard
+          key={task.id}
+          task={task}
+          onDeleteTask={onDeleteTask}
           onStatusChange={onStatusChange}
+          onEditTask={onEditTask}
         />
       ))}
     </div>
