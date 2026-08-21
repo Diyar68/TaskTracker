@@ -7,6 +7,7 @@ interface TaskFormProps {
 
 function TaskForm({ onCreateTask }: TaskFormProps) {
   const [description, setDescription] = useState("");
+  const [validationError, setValidationError] = useState("");
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -14,8 +15,11 @@ function TaskForm({ onCreateTask }: TaskFormProps) {
     const trimmedDescription = description.trim();
 
     if (trimmedDescription === "") {
+      setValidationError("Description cannot be empty.")
       return;
     }
+
+    setValidationError("");
 
     try {
       await onCreateTask(trimmedDescription);
@@ -27,14 +31,20 @@ function TaskForm({ onCreateTask }: TaskFormProps) {
 
   return (
     <form className="task-form" onSubmit={handleSubmit}>
-      <input
-        type="text"
-        placeholder="Enter a new task"
-        value={description}
-        onChange={(event) => setDescription(event.target.value)}
-      />
+      <div className="task-form-row">
+        <input
+          type="text"
+          placeholder="Enter a new task"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
 
-      <button type="submit">Add Task</button>
+        <button type="submit">Add Task</button>
+      </div>
+
+      {validationError && (
+        <p className="validation-error">{validationError}</p>
+      )}
     </form>
   );
 }
