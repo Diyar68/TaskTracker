@@ -7,14 +7,17 @@ import type { Task, TaskStatus } from "./types/Task";
 function App() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadTasks() {
       try {
         const data = await getTasks();
         setTasks(data);
+        setError("");
       } catch (error) {
         console.error(error);
+        setError("Could not load tasks.");
       } finally {
         setLoading(false);
       }
@@ -24,46 +27,80 @@ function App() {
   }, []);
 
   async function handleCreateTask(description: string) {
-    const createdTask = await createTask(description);
+    try {
+      const createdTask = await createTask(description);
+      setTasks((currentTasks) => [...currentTasks, createdTask]);
+      setError("");
 
-    setTasks((currentTasks) => [...currentTasks, createdTask]);
+    } catch (error) {
+      console.error(error);
+      setError("Could not create task");
+    }
   }
 
   async function handleDeleteTask(id: number) {
-    await deleteTask(id);
+    try {
+      await deleteTask(id);
 
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== id));
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== id));
+      setError("");
+
+    } catch (error) {
+      console.error(error);
+      setError("Could not delete task");
+    }
   }
 
   async function handleChangeStatus(id: number, status: TaskStatus) {
-    const updatedTask = await changeStatus(id, status);
+    try {
+      const updatedTask = await changeStatus(id, status);
 
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id ? updatedTask : task
-      )
-    );
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === id ? updatedTask : task
+        )
+      );
+      setError("");
+
+    } catch (error) {
+      console.error(error);
+      setError("Could not change status");
+    }
   }
 
   async function handleEditTask(id: number, description: string) {
-    const editedTask = await updateTask(id, description);
 
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id ? editedTask : task
-      )
-    );
+    try {
+      const editedTask = await updateTask(id, description);
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === id ? editedTask : task
+        )
+      );
+      setError("");
+    } catch (error) {
+      console.error(error);
+      setError("Could not edit task");
+    }
   }
 
 
   return (
-    <>
-      <h1>Task Tracker</h1>
+    <main className="app-shell">
+      <header className="app-header">
+        <h1>Task Tracker</h1>
+      </header>
 
       <TaskForm onCreateTask={handleCreateTask} />
+
+      {error && (
+        <p className="app-message app-error">{error}</p>
+      )}
+
       {loading ? (
-        <p>Loading tasks...</p>
+        <p className="app-message">Loading tasks...</p>
       ) : (
         <TaskList
           tasks={tasks}
@@ -72,7 +109,7 @@ function App() {
           onEditTask={handleEditTask}
         />
       )}
-    </>
+    </main>
   );
 }
 

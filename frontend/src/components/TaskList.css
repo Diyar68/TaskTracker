@@ -1,0 +1,14 @@
+.task-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.task-list-empty {
+  margin: 0;
+  border: 1px dashed #cbd2de;
+  border-radius: 14px;
+  padding: 2.5rem 1rem;
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--muted);
+  text-align: center;
+}

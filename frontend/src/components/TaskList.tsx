@@ -1,5 +1,6 @@
 import type { Task, TaskStatus } from "../types/Task";
 import TaskCard from "./TaskCard";
+import "./TaskList.css";
 
 interface TaskListProps {
   tasks: Task[];
@@ -10,11 +11,11 @@ interface TaskListProps {
 
 function TaskList({ tasks, onDeleteTask, onStatusChange, onEditTask }: TaskListProps) {
   if (tasks.length === 0) {
-    return <p>No tasks found.</p>;
+    return <p className="task-list-empty">No tasks found.</p>;
   }
 
   return (
-    <div>
+    <div className="task-list">
       {tasks.map((task) => (
         <TaskCard
           key={task.id}

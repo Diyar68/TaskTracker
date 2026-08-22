@@ -1,27 +1,182 @@
 .task-card {
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 16px;
-    background-color: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.task-card:hover {
+  border-color: #cbd2de;
+  box-shadow: 0 10px 28px rgba(24, 32, 51, 0.08);
+  transform: translateY(-2px);
+}
+
+.task-card-main {
+  min-width: 0;
 }
 
 .task-card h3 {
-    margin-top: 0;
+  overflow-wrap: anywhere;
+  margin: 0 0 0.9rem;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .task-status {
-    font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0.7rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.025em;
 }
 
 .task-date {
-    color: gray;
-    font-size: 0.9rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.task-date + .task-date {
+  margin-top: 0.05rem;
+}
+
+.task-edit-input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #cfd5df;
+  border-radius: 9px;
+  padding: 0.7rem 0.85rem;
+  background: #fff;
+  color: var(--text);
+  font-weight: 600;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.task-edit-input:hover {
+  border-color: #aeb7c6;
+}
+
+.task-edit-input {
+  margin-bottom: 0.9rem;
+}
+
+.task-edit-input + .validation-error {
+  margin-top: -0.35rem;
+  margin-bottom: 0.9rem;
+}
+
+.task-edit-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus);
+  outline: none;
+}
+
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #edf0f4;
+}
+
+.task-actions button,
+.task-status-select {
+  min-height: 42px;
+}
+
+.task-edit,
+.task-cancel {
+  border-color: #d5dae3;
+  background: #fff;
+  color: #344054;
+}
+
+.task-edit:hover:not(:disabled),
+.task-cancel:hover:not(:disabled) {
+  border-color: #b8c0ce;
+  background: #f8fafc;
+}
+
+.task-save {
+  background: var(--primary);
+  color: #fff;
+}
+
+.task-save:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 .task-delete {
-    padding: 12px 18px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+  background: #fff;
+  border-color: #fecaca;
+  color: var(--danger);
+}
+
+.task-delete:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: #fff1f2;
+  color: var(--danger-hover);
+}
+
+.task-status-select {
+  appearance: none;
+  border: 1px solid #d5dae3;
+  border-radius: 9px;
+  padding: 0.6rem 2.25rem 0.6rem 0.8rem;
+  background-color: #fff;
+  background-image: linear-gradient(45deg, transparent 50%, #667085 50%), linear-gradient(135deg, #667085 50%, transparent 50%);
+  background-position: calc(100% - 15px) 17px, calc(100% - 10px) 17px;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  color: #344054;
+  cursor: pointer;
+}
+
+.task-status-select:hover {
+  border-color: #aeb7c6;
+}
+
+.task-status-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus);
+  outline: none;
+}
+
+@media (max-width: 560px) {
+  .task-card {
+    padding: 1rem;
+  }
+
+  .task-card:hover {
+    transform: none;
+  }
+
+  .task-actions {
+    align-items: stretch;
+  }
+
+  .task-actions button,
+  .task-status-select {
+    flex: 1 1 calc(50% - 0.3rem);
+  }
+}
+
+@media (max-width: 380px) {
+  .task-actions button,
+  .task-status-select {
+    width: 100%;
+    flex-basis: 100%;
+  }
 }
