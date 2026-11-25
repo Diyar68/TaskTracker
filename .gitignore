@@ -21,6 +21,8 @@
 
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
+/data/tasks.db*
+/backend/data/tasks.db*
 
 *.class
 *.log

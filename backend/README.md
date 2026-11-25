@@ -17,8 +17,7 @@ This project was created to learn the fundamentals of backend development with J
 * Global exception handling
 * Unit tests with JUnit & Mockito
 * Controller tests with MockMvc
-* PostgreSQL database
-* H2 database for development/testing
+* Local SQLite database with persistence across restarts
 * Global CORS configuration
 
 ---
@@ -29,8 +28,7 @@ This project was created to learn the fundamentals of backend development with J
 * Spring Boot
 * Spring Web
 * Spring Data JPA
-* PostgreSQL
-* H2 Database
+* SQLite via Xerial SQLite JDBC and Hibernate's SQLite dialect
 * Maven
 * JUnit 5
 * Mockito
@@ -62,8 +60,7 @@ src
 | POST   | `/tasks`                  | Create a new task        |
 | PUT    | `/tasks/{id}`             | Update a task            |
 | DELETE | `/tasks/{id}`             | Delete a task            |
-| PATCH  | `/tasks/{id}/done`        | Mark task as DONE        |
-| PATCH  | `/tasks/{id}/in-progress` | Mark task as IN_PROGRESS |
+| PATCH  | `/tasks/{id}/status`      | Update status using `{"status":"DONE"}` |
 
 ---
 
@@ -133,29 +130,10 @@ Example:
 git clone https://github.com/Diyar68/TaskTracker.git
 ```
 
-### 2. Start PostgreSQL
-
-If you're using Homebrew:
+### 2. Start the application with Java 21
 
 ```bash
-brew services start postgresql@18
-```
-
-### 3. Configure the database
-
-Update your `application.properties` (or `application.yml`) with your PostgreSQL credentials.
-
-Example:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/tasktracker
-spring.datasource.username=postgres
-spring.datasource.password=your_password
-```
-
-### 4. Start the application
-
-```bash
+cd backend
 ./mvnw spring-boot:run
 ```
 
@@ -171,6 +149,24 @@ The API will be available at:
 http://localhost:8080
 ```
 
+### Local database
+
+The default database is `data/tasks.db` relative to the application's working
+directory. With the command above it is `backend/data/tasks.db`. Spring creates
+the parent directory, the JDBC driver opens or creates the file, and Hibernate
+creates the tables on first startup. Use the same working directory for subsequent
+starts, or set `TASKTRACKER_DATABASE_PATH` to an absolute file path.
+
+SQLite runs inside the application process. It needs a writable local directory,
+including for SQLite's temporary journal files. The application uses a single
+pooled connection because SQLite permits only one writer at a time. For backups,
+stop the application before copying the database file. Hibernate's `update` mode
+creates the initial schema, but SQLite has limited support for altering existing
+tables. Back up the file and plan schema migrations before changing entities.
+
+Existing PostgreSQL data stays in PostgreSQL. The new SQLite database starts
+empty unless you explicitly import data.
+
 ---
 
 ## Running Tests
@@ -178,8 +174,11 @@ http://localhost:8080
 Run all tests with:
 
 ```bash
-mvn test
+./mvnw test
 ```
+
+The integration test uses a temporary SQLite file and checks the REST API before
+and after restarting Spring Boot. The local application database is unaffected.
 
 ---
 
@@ -207,5 +206,5 @@ This project was built to practice:
 * Validation
 * Exception handling
 * Testing with JUnit and Mockito
-* Database integration with PostgreSQL
+* Database integration with SQLite
 * Clean and maintainable backend development
